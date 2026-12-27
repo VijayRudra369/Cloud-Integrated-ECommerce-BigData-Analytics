@@ -1,5 +1,5 @@
 - name: Prepare EC2 and run Streamlit dashboard container
-  hosts: ec2
+  hosts: all
   become: true
   tasks:
     - name: Install Docker and curl
