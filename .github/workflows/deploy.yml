@@ -1,0 +1,42 @@
+name: Deploy Dashboard
+
+on:
+  workflow_dispatch:
+    inputs:
+      ec2_ip:
+        description: "Target EC2 public IPv4 address"
+        required: true
+        type: string
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Ansible
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ansible
+
+      - name: Configure SSH key
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.EC2_SSH_KEY }}" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          ssh-keyscan -H "${{ inputs.ec2_ip }}" >> ~/.ssh/known_hosts
+
+      - name: Run Ansible playbook
+        run: |
+          ansible-playbook -i "${{ inputs.ec2_ip }}," -u ubuntu --private-key ~/.ssh/id_rsa ansible/deploy_dashboard.yml
+
+      - name: Verify Streamlit health endpoint
+        run: |
+          for i in $(seq 1 12); do
+            if curl -sf "http://${{ inputs.ec2_ip }}:8501/_stcore/health"; then
+              echo "Dashboard is healthy"
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
