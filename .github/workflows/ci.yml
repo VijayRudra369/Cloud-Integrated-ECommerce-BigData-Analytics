@@ -27,3 +27,10 @@ jobs:
           java-version: "17"
       - name: Check Java_Source syntax (without Hadoop JARs)
         run: javac -d /tmp/java-check Java_Source/*.java || true
+
+  docker-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Streamlit Docker image
+        run: docker build -f Website/Dockerfile -t ecommerce-dashboard:ci Website
