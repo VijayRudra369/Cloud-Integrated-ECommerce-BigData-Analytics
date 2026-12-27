@@ -800,7 +800,7 @@ if uploaded_file is None:
     )
 
     st.caption(
-        "Transforming e-commerce data into actionable sales intelligence"
+        "From raw transactions to clear revenue insights"
     )
 
     st.info(
