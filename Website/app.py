@@ -800,7 +800,7 @@ if uploaded_file is None:
     )
 
     st.caption(
-        "From raw transactions to clear revenue insights"
+        "Uncovering revenue patterns in every transaction"
     )
 
     st.info(
