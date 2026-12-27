@@ -800,7 +800,7 @@ if uploaded_file is None:
     )
 
     st.caption(
-        "Real-time sales analytics powered by AWS and Hadoop MapReduce"
+        "Transforming e-commerce data into actionable sales intelligence"
     )
 
     st.info(
