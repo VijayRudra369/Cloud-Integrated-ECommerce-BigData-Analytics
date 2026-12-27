@@ -7,10 +7,19 @@ on:
         description: "Target EC2 public IPv4 address"
         required: true
         type: string
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    if: >
+      (github.event_name == 'workflow_dispatch' && inputs.ec2_ip != '') ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && vars.AUTO_DEPLOY_EC2_IP != '')
+    env:
+      TARGET_IP: ${{ github.event_name == 'workflow_dispatch' && inputs.ec2_ip || vars.AUTO_DEPLOY_EC2_IP }}
     steps:
       - uses: actions/checkout@v4
 
@@ -22,18 +31,18 @@ jobs:
       - name: Configure SSH key
         run: |
           mkdir -p ~/.ssh
-          echo "${{ secrets.EC2_SSH_KEY }}" > ~/.ssh/id_rsa
+          printf '%s\n' "${{ secrets.EC2_SSH_KEY }}" > ~/.ssh/id_rsa
           chmod 600 ~/.ssh/id_rsa
-          ssh-keyscan -H "${{ inputs.ec2_ip }}" >> ~/.ssh/known_hosts
+          ssh-keyscan -H "$TARGET_IP" >> ~/.ssh/known_hosts
 
       - name: Run Ansible playbook
         run: |
-          ansible-playbook -i "${{ inputs.ec2_ip }}," -u ubuntu --private-key ~/.ssh/id_rsa ansible/deploy_dashboard.yml
+          ansible-playbook -i "${TARGET_IP}," -u ubuntu --private-key ~/.ssh/id_rsa ansible/deploy_dashboard.yml
 
       - name: Verify Streamlit health endpoint
         run: |
           for i in $(seq 1 12); do
-            if curl -sf "http://${{ inputs.ec2_ip }}:8501/_stcore/health"; then
+            if curl -sf "http://${TARGET_IP}:8501/_stcore/health"; then
               echo "Dashboard is healthy"
               exit 0
             fi
