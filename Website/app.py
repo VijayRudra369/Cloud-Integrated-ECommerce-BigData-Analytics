@@ -800,7 +800,7 @@ if uploaded_file is None:
     )
 
     st.caption(
-        "Turning every order into measurable growth"
+        "Real-time e-commerce revenue intelligence"
     )
 
     st.info(
