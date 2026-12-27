@@ -37,6 +37,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Set lowercase image names
+        id: meta
+        run: |
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}"
+          echo "image=${IMAGE}" >> "$GITHUB_OUTPUT"
+
       - name: Log in to GHCR
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: docker/login-action@v3
@@ -52,13 +58,13 @@ jobs:
           file: Website/Dockerfile
           push: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
           tags: |
-            ghcr.io/${{ github.repository_owner }}/cloud-integrated-ecommerce-bigdata-analytics:latest
-            ghcr.io/${{ github.repository_owner }}/cloud-integrated-ecommerce-bigdata-analytics:${{ github.sha }}
+            ${{ steps.meta.outputs.image }}:latest
+            ${{ steps.meta.outputs.image }}:${{ github.sha }}
 
       - name: Scan image with Trivy
         uses: aquasecurity/trivy-action@master
         with:
-          image-ref: ghcr.io/${{ github.repository_owner }}/cloud-integrated-ecommerce-bigdata-analytics:${{ github.sha }}
+          image-ref: ${{ steps.meta.outputs.image }}:${{ github.sha }}
           format: table
           exit-code: "0"
           ignore-unfixed: true
