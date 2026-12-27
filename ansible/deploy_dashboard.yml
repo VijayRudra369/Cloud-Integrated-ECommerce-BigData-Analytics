@@ -1,0 +1,25 @@
+- name: Prepare EC2 and run Streamlit dashboard container
+  hosts: ec2
+  become: true
+  tasks:
+    - name: Install Docker and curl
+      apt:
+        name:
+          - docker.io
+          - curl
+        state: present
+        update_cache: true
+
+    - name: Ensure Docker service is running
+      service:
+        name: docker
+        state: started
+        enabled: true
+
+    - name: Pull latest Streamlit dashboard image from GHCR
+      command: docker pull ghcr.io/vijayrudra369/cloud-integrated-ecommerce-bigdata-analytics:latest
+
+    - name: Restart dashboard container on port 8501
+      shell: |
+        docker rm -f ecommerce-dashboard || true
+        docker run -d --name ecommerce-dashboard --restart always -p 8501:8501 ghcr.io/vijayrudra369/cloud-integrated-ecommerce-bigdata-analytics:latest
